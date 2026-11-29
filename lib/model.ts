@@ -333,6 +333,7 @@ export function buildRadar(snapshot: Snapshot): Radar {
 /** The gate's four board rows, checked locally before anything is written. Null when the board passes. */
 export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null {
   if (board.length < 100 || board.length > 4000) return `board: ${board.length} rows, need 100 to 4000`;
+  const known = new Set(snapshot.protocols.map((p) => p.slug));
   const seen = new Set<string>();
   let prev = Number.POSITIVE_INFINITY;
   for (let i = 0; i < board.length; i++) {
@@ -340,7 +341,7 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
     if (r.rank !== i + 1) return `board: row ${i} has rank ${r.rank}, need ${i + 1}`;
     if (seen.has(r.slug)) return `board: duplicate slug ${r.slug}`;
     seen.add(r.slug);
-    if (!snapshot.protocols.some((p) => p.slug === r.slug)) return `board: invented slug ${r.slug}`;
+    if (!known.has(r.slug)) return `board: invented slug ${r.slug}`;
     if (!r.name || r.name.trim().length === 0) return `board: row ${r.slug} has no name`;
     if (!Number.isInteger(r.implied_value_usd) || r.implied_value_usd <= 0 || r.implied_value_usd > 100_000_000_000_000) {
       return `board: row ${r.slug} implied value ${r.implied_value_usd} is not a positive whole number under the cap`;
